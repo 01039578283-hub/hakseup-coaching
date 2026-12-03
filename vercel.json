@@ -193,5 +193,6 @@
     }
   ],
   "buildCommand": "node release-build.mjs",
-  "outputDirectory": ".public-release"
+  "outputDirectory": ".public-release",
+  "git": {"deploymentEnabled": false}
 }
