@@ -101,11 +101,11 @@ class Choices:
             self.by_area[key].append((p,role(self.site,p),intent,grade,subject))
     def theme(self,k):
         return CONTEXT[k] if k>=3 else THEMES[self.site][k]
-    def links(self,p,key,kind,intent,name,hub):
+    def links(self,p,key,kind,intent,name,hub,existing):
         grade,subject=split(intent)
         best=[]
         for dst,r,topic,g,s in self.by_area[key]:
-            if dst==p:continue
+            if dst==p or dst in existing:continue
             if grade and g and grade[0]!=g[0]:continue
             if len(grade)==2 and len(g)==2 and grade[1].isdigit() and g[1].isdigit() and grade!=g:continue
             branch=dst.startswith('/지점안내/')
@@ -133,7 +133,7 @@ class Choices:
                 selected.append((dst,label,s,g))
             if len(selected)>=2:break
         links=[(a,b)for a,b,_,_ in selected]
-        if hub:
+        if hub and hub not in existing:
             links.append((hub,name+(' 선생님 안내' if self.meta['teacher']else ' 지점 안내')))
         if not hub and self.site==9:
             for dst,_,_,_,_ in self.by_area[key]:
@@ -177,7 +177,8 @@ class Choices:
             return new
         revised=change(r'(<h2 id="advice-heading"[^>]*>).*?(</h2>)',title,aside)
         revised=change(r'(<p itemprop="text"[^>]*>).*?(</p>)',text,revised)
-        choices=self.links(p,key,kind,intent,name,hub)
+        existing={unquote(unescape(v))for v in re.findall(r'href="([^"<>]+)"',lead)}
+        choices=self.links(p,key,kind,intent,name,hub,existing)
         scope=''
         if grade and grade_scope and grade_scope[1] not in lead and re.fullmatch(r'[국어영수학1-6~· /초중고,]+',grade_scope[1]):
             scope='학년표 기준 · '+grade_scope[1]
